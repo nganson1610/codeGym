@@ -8,6 +8,8 @@
     <div class="card-header bg-primary text-white">
       <h5 class="mb-0">Thêm mới phòng</h5>
     </div>
+
+
     <div class="card-body">
 
       <c:if test="${not empty errorMessage}">
@@ -28,8 +30,8 @@
           <input type="text"
                  name="hireFullName"
                  class="form-control"
-                 maxlength="100"
-                 value="<c:out value='${room.hireFullName}'/>"
+                 maxlength="50"
+                 minlength="5"
                  placeholder="Nhập tên người thuê"
                  required>
         </div>
@@ -38,18 +40,17 @@
         <div class="mb-3">
 
           <label class="form-label">
-            Danh mục cha
+            Phương thức thanh toán
           </label>
 
-          <select name="paymentId" class="form-select">
-            <c:forEach var="p"
-                       items="${paymentMethods}">
+          <select name="paymentId" class="form-select" required>
+            <option value="">-- Chọn phương thức thanh toán --</option>
 
+            <c:forEach var="p" items="${paymentMethods}">
               <option value="${p.id}">
-                <c:out value="${p.hireFullName}"/>
+                <c:out value="${p.paymentName}" />
               </option>
             </c:forEach>
-
           </select>
 
         </div>
@@ -60,8 +61,20 @@
                  name="mobile"
                  class="form-control"
                  maxlength="100"
-                 value="<c:out value='${room.mobile}'/>"
+
                  placeholder="Nhập số điện thoái"
+                 required>
+        </div>
+
+        <div class="mb-3">
+          <label for="start_date" class="form-label">
+            Ngày bắt đầu thuê
+          </label>
+
+          <input type="date"
+                 class="form-control"
+                 id="start_date"
+                 name="start_date"
                  required>
         </div>
 
@@ -72,8 +85,8 @@
           <textarea name="note"
                     class="form-control"
                     rows="4"
-                    maxlength="500"
-                    placeholder="Nhập mô tả"><c:out value="${room.note}"/></textarea>
+                    maxlength="200"
+                    placeholder="Nhập mô tả"></textarea>
 
         </div>
 
@@ -87,7 +100,7 @@
 
           <a href="${pageContext.request.contextPath}/room"
              class="btn btn-secondary">
-            Quay lại
+            HỦY
           </a>
 
         </div>

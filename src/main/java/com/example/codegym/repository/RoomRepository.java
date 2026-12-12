@@ -9,6 +9,6 @@ import java.util.List;
 public interface RoomRepository {
     public List<Room> getAll() throws SQLException;
     boolean create(Room room) throws SQLException;
-
+    boolean delete(int id) throws SQLException;
     public  List<PaymentMethod> getAllPaymentMethod() throws SQLException;
 }

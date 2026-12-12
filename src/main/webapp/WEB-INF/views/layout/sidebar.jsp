@@ -20,12 +20,6 @@
 
         </a>
 
-        <a href="${pageContext.request.contextPath}/users"
-           class="menu-item ${activeMenu == 'users' ? 'active' : ''}">
-            <i class="bi bi-people"></i>
-            <span>Quản lys ngươời dùng</span>
-        </a>
-
         <a href="${pageContext.request.contextPath}/room" class="menu-item">
             <i class="bi bi-box-seam"></i>
             <span>Danh sách phòng</span>

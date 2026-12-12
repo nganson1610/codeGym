@@ -12,7 +12,11 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
 import java.sql.SQLException;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.regex.Pattern;
 
 @WebServlet("/room")
 public class RoomServlet extends HttpServlet {
@@ -97,6 +101,175 @@ public class RoomServlet extends HttpServlet {
 
         } catch (SQLException e) {
             throw new ServletException(e);
+        }
+    }
+
+    @Override
+    protected void doPost(HttpServletRequest request,
+                          HttpServletResponse response)
+            throws ServletException, IOException {
+
+        request.setCharacterEncoding("UTF-8");
+
+        String action = request.getParameter("action");
+        try{
+            if(action != null && action.equals("delete")){
+                deleteRoom(request,response);
+            }
+            else{
+                List<String> messages = ValidateRoom(request);
+                if(messages.size() > 0){
+                    String result = String.join("</br>", messages);
+                    request.setAttribute("errorMessage", messages);
+
+                    request.getRequestDispatcher(
+                            "/WEB-INF/views/create.jsp"
+                    ).forward(request, response);
+
+                    request.getRequestDispatcher(
+                            "/WEB-INF/views/layout/main.jsp"
+                    ).forward(request, response);
+                }
+                else {
+                    createRoom(request, response);
+                }
+            }
+        }
+        catch (Exception ex){
+
+        }
+    }
+    private  List<String> ValidateRoom(HttpServletRequest request){
+        String hireFullName = request.getParameter("hireFullName");
+        String mobile = request.getParameter("mobile");
+        String start_date = request.getParameter("start_date");
+        String paymentId = request.getParameter("paymentId");
+        String note = request.getParameter("note");
+
+        List<String> messages = new ArrayList<>();
+        if(hireFullName == null){
+            messages.add("Họ tên nguười thuê không được phép để trống");
+        }else if (hireFullName.length() < 5 || hireFullName.length() > 50){
+            messages.add("Số ký tự Họ tên người thuê nằm trong khoảng 5 đến 50 ký tự");
+        } else if (!isValidInput(hireFullName)) {
+            messages.add("Họ tên không được chứa ký tự đặc biệt");
+        }
+
+        if(mobile == null){
+            messages.add("Số điện thoại không được để trống.");
+        }
+        else if(isValidPhone(mobile)){
+            messages.add("Số điện thoại không đúng định dạng");
+        }
+        LocalDate date = LocalDate.parse(start_date);
+        LocalDate currentDate = LocalDate.now();
+        if(date.isBefore(currentDate)){
+            messages.add("Ngày bắt đầu không được trước ngày hiện tại");
+        }
+        if(note == null){
+            messages.add("Ghi chú không được phép để trống");
+        }else if(note.length() > 200){
+            messages.add("Ghi chú không vượt quá 200 ký tự");
+        }
+
+
+        return  messages;
+    }
+    private void createRoom(HttpServletRequest request,
+                                HttpServletResponse response)
+            throws ServletException, IOException {
+
+        String hireFullName = request.getParameter("hireFullName");
+        String mobile = request.getParameter("mobile");
+        String start_date = request.getParameter("start_date");
+        String paymentId = request.getParameter("paymentId");
+        String note = request.getParameter("note");
+
+        Room room = new Room();
+        room.setHireFullName(hireFullName);
+        room.setMobile(mobile);
+        room.setPaymentId(Integer.parseInt(paymentId));
+        room.setNote(note);
+        //java.sql.Date startDate = java.sql.Date.valueOf(start_date);
+        LocalDate date = LocalDate.parse(start_date);
+        room.setStartDate(date);
+        try {
+            roomRepository.create(room);
+
+            request.getSession().setAttribute(
+                    "successMessage",
+                    "Thêm danh mục thành công!"
+            );
+
+            response.sendRedirect(
+                    request.getContextPath() + "/room"
+            );
+
+        } catch (NumberFormatException e) {
+
+
+
+        } catch (IllegalArgumentException e) {
+
+        } catch (SQLException e) {
+            throw new ServletException(
+                    "Lỗi database khi thêm Category", e
+            );
+        }
+    }
+    private   boolean isValidInput(String value) {
+        if (value == null || value.trim().isEmpty()) {
+            return false;
+        }
+
+        return value.matches("^[a-zA-Z0-9]+$");
+    }
+
+
+    public static boolean isValidPhone(String phone) {
+        Pattern PHONE_PATTERN =
+                Pattern.compile("^0[0-9]{9}$");
+        if (phone == null || phone.trim().isEmpty()) {
+            return false;
+        }
+
+        return PHONE_PATTERN.matcher(phone.trim()).matches();
+    }
+
+    private void deleteRoom(HttpServletRequest request,
+                            HttpServletResponse response)
+            throws ServletException, IOException {
+
+        String deleteRoomId = request.getParameter("deleteRoomId");
+        List<String> ids =  Arrays.asList(deleteRoomId.split(";"));
+
+        try {
+            for (String id : ids){
+                if(!id.isBlank() && !id.contains(";")){
+                    roomRepository.delete(Integer.parseInt(id));
+                }
+            }
+
+
+            request.getSession().setAttribute(
+                    "successMessage",
+                    "Xóa phòng thannh công!"
+            );
+
+            response.sendRedirect(
+                    request.getContextPath() + "/room"
+            );
+
+        } catch (NumberFormatException e) {
+
+
+
+        } catch (IllegalArgumentException e) {
+
+        } catch (SQLException e) {
+            throw new ServletException(
+                    "Lỗi database khi thêm Category", e
+            );
         }
     }
 }

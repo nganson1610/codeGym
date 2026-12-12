@@ -65,6 +65,19 @@ public class RoomRepositoryImpl implements RoomRepository{
         }
     }
 
+
+    @Override
+    public boolean delete(int id) throws SQLException {
+        String sql = "DELETE FROM room WHERE id = ?";
+
+        try (Connection conn = DBContext.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setInt(1, id);
+            return ps.executeUpdate() > 0;
+        }
+    }
+
     @Override
     public List<PaymentMethod> getAllPaymentMethod() throws SQLException{
 

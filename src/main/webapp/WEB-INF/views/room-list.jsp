@@ -12,6 +12,7 @@
       Thêm mới
     </a>
   </div>
+
   <div class="card-body">
     <table class="table table-bordered table-hover align-middle">
       <thead class="table-light">
@@ -30,22 +31,129 @@
       <tbody>
 
       <c:forEach var="item" items="${rooms}">
-      <td>${item.id}</td>
-      <td>PT-${item.id}</td>
-      <td>${item.hireFullName}</td>
-      <td>${item.mobile}</td>
-      <td>${item.startDate}</td>
-      <td>${item.paymentName}</td>
-      <td>${item.note}</td>
-      <td>
-        <a href="${pageContext.request.contextPath}/room?action=delete"
-           class="btn btn-primary">
-          <i class="bi bi-plus-circle"></i>
-          Xóa
-        </a>
-      </td>
+      <tr>
+        <td>${item.id}</td>
+        <td>PT-${item.id}</td>
+        <td>${item.hireFullName}</td>
+        <td>${item.mobile}</td>
+        <td>${item.startDate}</td>
+        <td>${item.paymentName}</td>
+        <td>${item.note}</td>
+        <td>
+          <input type="checkbox"
+                 name="roomIds"
+                 value="${item.id}"
+                 class="form-check-input room-checkbox"
+                 onclick="setIds(this)"
+          >
+        </td>
+      </tr>
+
       </c:forEach>
+      <tr>
+        <td colspan="7" style="text-align: left">
+          <button type="button"
+                  class="btn btn-danger btn-sm"
+                  onclick="confirmDelete()">
+            <i class="bi bi-trash"></i> Xóa
+          </button>
+        </td>
+      </tr>
     </table>
   </div>
 
 </div>
+
+
+
+<!-- DELETE MODAL -->
+<div class="modal fade" id="deleteModal" tabindex="-1"
+     aria-labelledby="deleteModalLabel" aria-hidden="true">
+
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title" id="deleteModalLabel">
+          Xác nhận xóa phòng
+        </h5>
+
+        <button type="button" class="btn-close"
+                data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+        <div class="text-center mb-3">
+          <i class="bi bi-exclamation-triangle text-danger"
+             style="font-size: 50px;"></i>
+        </div>
+
+        <p class="text-center mb-1">
+          Bạn có chắc chắn muốn xóa?
+        </p>
+
+        <p class="text-center fw-bold text-danger"
+           id="deleteRoomName"></p>
+
+        <p class="text-center text-muted small">
+          Hành động này không thể hoàn tác.
+        </p>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button"
+                class="btn btn-secondary"
+                data-bs-dismiss="modal">
+          Hủy
+        </button>
+
+        <form action="${pageContext.request.contextPath}/room"
+              method="post">
+
+          <input type="hidden" name="action" value="delete">
+          <input type="hidden" name="deleteRoomId" id="deleteRoomId">
+
+          <button type="submit" class="btn btn-danger">
+            <i class="bi bi-trash"></i> Xác nhận xóa
+          </button>
+        </form>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script >
+  function confirmDelete() {
+
+   // document.getElementById("deleteRoomId").value = id;
+
+    //document.getElementById("deleteRoomName").textContent =  "Phòng: " + roomNumber;
+
+    const modal = new bootstrap.Modal(
+            document.getElementById("deleteModal")
+    );
+
+    modal.show();
+  }
+  function setIds(element){
+    debugger;
+
+    if(element.checked){
+      if($("#deleteRoomId").val() == ""){
+        $("#deleteRoomId").val(element.value);
+      }else{
+        var roomIds = $("#deleteRoomId").val() + ";" + element.value;
+        $("#deleteRoomId").val(roomIds);
+      }
+    }
+    else{
+      var roomIds = $("#deleteRoomId").val();
+      var deleteId = element.value;
+      roomIds = roomIds.split(";")
+              .filter(item => item !== deleteId)
+              .join(";");
+      $("#deleteRoomId").val(roomIds);
+    }
+  }
+</script>
