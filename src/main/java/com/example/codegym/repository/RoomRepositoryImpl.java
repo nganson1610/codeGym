@@ -12,7 +12,7 @@ public class RoomRepositoryImpl implements RoomRepository{
 
     @Override
     public List<Room> getAll() throws SQLException {
-        String sql = "select r.*,p.payment_name\n" +
+        String sql = "select ROW_NUMBER() OVER (ORDER BY r.id ASC) AS stt, r.*,p.payment_name\n" +
                 "from room r\n" +
                 "join payment_method p\n" +
                 "on r.payment_id = p.id";
@@ -109,6 +109,7 @@ public class RoomRepositoryImpl implements RoomRepository{
         room.setPaymentId(rs.getInt("payment_id"));
         room.setPaymentName(rs.getString("payment_name"));
         room.setNote(rs.getString("note"));
+        room.setStt(rs.getInt("stt"));
 
         Timestamp createdAt = rs.getTimestamp("start_date");
         if (createdAt != null) {

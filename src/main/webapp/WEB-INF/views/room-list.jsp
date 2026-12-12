@@ -32,7 +32,7 @@
 
       <c:forEach var="item" items="${rooms}">
       <tr>
-        <td>${item.id}</td>
+        <td>${item.stt}</td>
         <td>PT-${item.id}</td>
         <td>${item.hireFullName}</td>
         <td>${item.mobile}</td>
@@ -51,7 +51,7 @@
 
       </c:forEach>
       <tr>
-        <td colspan="7" style="text-align: left">
+        <td colspan="8" style="text-align: right">
           <button type="button"
                   class="btn btn-danger btn-sm"
                   onclick="confirmDelete()">
@@ -125,11 +125,6 @@
 
 <script >
   function confirmDelete() {
-
-   // document.getElementById("deleteRoomId").value = id;
-
-    //document.getElementById("deleteRoomName").textContent =  "Phòng: " + roomNumber;
-
     const modal = new bootstrap.Modal(
             document.getElementById("deleteModal")
     );
@@ -137,8 +132,6 @@
     modal.show();
   }
   function setIds(element){
-    debugger;
-
     if(element.checked){
       if($("#deleteRoomId").val() == ""){
         $("#deleteRoomId").val(element.value);

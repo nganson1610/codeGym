@@ -9,7 +9,7 @@ public class DBContext {
             "?useSSL=false&serverTimezone=Asia/Ho_Chi_Minh " +
             "&characterEncoding=UTF-8";
     private static  final  String USER = "root";
-    private  static final  String PASSWORD = "Abc12345+";
+    private  static final  String PASSWORD = "xxx+";
 
     public  static Connection getConnection() throws SQLException
     {

@@ -11,6 +11,22 @@
 
 
     <div class="card-body">
+      <c:if test="${not empty sessionScope.errorMessage}">
+
+        <div class="alert alert-success alert-dismissible fade show">
+
+          <c:out value="${sessionScope.errorMessage}"/>
+
+          <button type="button"
+                  class="btn-close"
+                  data-bs-dismiss="alert">
+          </button>
+
+        </div>
+
+        <c:remove var="errorMessage" scope="session"/>
+
+      </c:if>
 
       <c:if test="${not empty errorMessage}">
         <div class="alert alert-danger">

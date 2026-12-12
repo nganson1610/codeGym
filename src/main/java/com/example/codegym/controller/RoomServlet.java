@@ -121,14 +121,19 @@ public class RoomServlet extends HttpServlet {
                 if(messages.size() > 0){
                     String result = String.join("</br>", messages);
                     request.setAttribute("errorMessage", messages);
-
-                    request.getRequestDispatcher(
-                            "/WEB-INF/views/create.jsp"
-                    ).forward(request, response);
-
-                    request.getRequestDispatcher(
-                            "/WEB-INF/views/layout/main.jsp"
-                    ).forward(request, response);
+                    request.getSession().setAttribute(   "errorMessage",    messages   );
+                    response.sendRedirect(
+                            request.getContextPath() + "/room?action=create"
+                    );
+//                    request.setAttribute(
+//                            "contentPage",
+//                            "/WEB-INF/views/create.jsp"
+//                    );
+//
+//                    request.getRequestDispatcher(
+//                            "/WEB-INF/views/layout/main.jsp"
+//                    ).forward(request, response);
+//                    return;
                 }
                 else {
                     createRoom(request, response);
@@ -158,7 +163,10 @@ public class RoomServlet extends HttpServlet {
         if(mobile == null){
             messages.add("Số điện thoại không được để trống.");
         }
-        else if(isValidPhone(mobile)){
+        else if(mobile.length() > 10){
+            messages.add("Số điện thoại không được lơn hơn 10 ký tự.");
+        }
+        else if(!isValidPhone(mobile)){
             messages.add("Số điện thoại không đúng định dạng");
         }
         LocalDate date = LocalDate.parse(start_date);
@@ -221,19 +229,19 @@ public class RoomServlet extends HttpServlet {
         if (value == null || value.trim().isEmpty()) {
             return false;
         }
-
-        return value.matches("^[a-zA-Z0-9]+$");
+        String regex = "^[\\p{L}]+(?:\\s+[\\p{L}]+)*$";
+        return value.matches(regex);
     }
 
 
     public static boolean isValidPhone(String phone) {
         Pattern PHONE_PATTERN =
-                Pattern.compile("^0[0-9]{9}$");
+                Pattern.compile("^(0|\\\\+84)(3|5|7|8|9)[0-9]{8}$");
         if (phone == null || phone.trim().isEmpty()) {
             return false;
         }
-
-        return PHONE_PATTERN.matcher(phone.trim()).matches();
+        String regex = "^(0|\\+84)(3|5|7|8|9)[0-9]{8}$";
+        return phone.matches(regex);
     }
 
     private void deleteRoom(HttpServletRequest request,
@@ -249,21 +257,15 @@ public class RoomServlet extends HttpServlet {
                     roomRepository.delete(Integer.parseInt(id));
                 }
             }
-
-
             request.getSession().setAttribute(
                     "successMessage",
                     "Xóa phòng thannh công!"
             );
-
             response.sendRedirect(
                     request.getContextPath() + "/room"
             );
 
         } catch (NumberFormatException e) {
-
-
-
         } catch (IllegalArgumentException e) {
 
         } catch (SQLException e) {

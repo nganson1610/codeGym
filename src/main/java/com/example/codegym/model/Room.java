@@ -5,6 +5,7 @@ import java.time.LocalDateTime;
 import java.util.Date;
 
 public class Room {
+    private  int stt;
     private  int id;
     private  String  hireFullName;
     private  String mobile;
@@ -19,6 +20,13 @@ public class Room {
     }
     public  void  setId(int id){
         this.id = id;
+    }
+
+    public  int getStt(){
+        return  this.stt;
+    }
+    public  void  setStt(int stt){
+        this.stt = stt;
     }
 
     public  String getHireFullName(){
