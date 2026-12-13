@@ -13,6 +13,24 @@
     </a>
   </div>
 
+  <form action="${pageContext.request.contextPath}/room"
+        method="post">
+    <input type="hidden" name="action" value="search">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <input type="text"
+             name="keyword"
+             class="form-control"
+             maxlength="50"
+             placeholder="keyword"
+             required>
+      <button type="submit"
+              class="btn btn-primary">
+         Tìm kiếm
+      </button>
+    </div>
+
+  </form>
+
   <div class="card-body">
     <table class="table table-bordered table-hover align-middle">
       <thead class="table-light">

@@ -31,6 +31,45 @@ public class RoomRepositoryImpl implements RoomRepository{
     }
 
     @Override
+    public List<Room> findByKeyword(String keyword) throws SQLException {
+
+        String sql = "select ROW_NUMBER() OVER (ORDER BY r.id ASC) AS stt, r.*,p.payment_name\n" +
+                "from room r\n" +
+                "join payment_method p\n" +
+                "on r.payment_id = p.id";
+        String where=    buildWhere( keyword) ;
+        sql = sql + where;
+        List<Room> rooms = new ArrayList<>();
+
+        try (Connection conn = DBContext.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            if (keyword != null && !keyword.isBlank()) {
+                int index = 1;
+                String pattern = "%" + keyword.trim() + "%";
+
+                ps.setString(index++, pattern);
+                ps.setString(index++, pattern);
+            }
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    rooms.add(mapRow(rs));
+                }
+            }
+        }
+
+        return rooms;
+    }
+    private String buildWhere(String keyword) {
+        StringBuilder sql = new StringBuilder(" WHERE 1=1 ");
+
+        if (keyword != null && !keyword.isBlank()) {
+            sql.append(" AND (hire_fullname LIKE ? OR mobile LIKE ?) ");
+        }
+
+        return sql.toString();
+    }
+
+    @Override
     public boolean create(Room room) throws SQLException {
         String sql = """
                 insert into room (hire_fullname,mobile,start_date,payment_id,note)

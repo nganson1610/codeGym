@@ -31,6 +31,7 @@ public class RoomServlet extends HttpServlet {
     protected void doGet(HttpServletRequest request,
                          HttpServletResponse response)
             throws ServletException, IOException {
+
         request.setCharacterEncoding("UTF-8");
 
         String action = request.getParameter("action");
@@ -82,6 +83,20 @@ public class RoomServlet extends HttpServlet {
 
         }
     }
+
+    private void findByKeyword(HttpServletRequest request,
+                             HttpServletResponse response)
+            throws ServletException, IOException,SQLException {
+        try{
+            String keyword = request.getParameter("keyword");
+            List<Room> rooms = roomRepository.findByKeyword(keyword);
+            request.setAttribute("rooms",rooms);
+        }
+        catch (Exception ex)
+        {
+
+        }
+    }
     private void showCreateForm(HttpServletRequest request,
                                 HttpServletResponse response)
             throws ServletException, IOException {
@@ -115,8 +130,16 @@ public class RoomServlet extends HttpServlet {
         try{
             if(action != null && action.equals("delete")){
                 deleteRoom(request,response);
-            }
-            else{
+            } else if (action.equals("search")) {
+                findByKeyword(request,response);
+                request.setAttribute(
+                        "contentPage",
+                        "/WEB-INF/views/room-list.jsp"
+                );
+                request.getRequestDispatcher(
+                        "/WEB-INF/views/layout/main.jsp"
+                ).forward(request, response);
+            } else{
                 List<String> messages = ValidateRoom(request);
                 if(messages.size() > 0){
                     String result = String.join("</br>", messages);
